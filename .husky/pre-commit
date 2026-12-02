@@ -1,0 +1,6 @@
+npx lint-staged
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --no-banner
+else
+  echo "⚠️ 未安裝 gitleaks，略過 secret 掃描（brew install gitleaks）"
+fi
