@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "tsc --noEmit && eslint . && vitest run --passWithNoTests",
+    "check": "next typegen && tsc --noEmit && eslint . && vitest run --passWithNoTests",
     "test:e2e": "playwright test",
     "prepare": "husky"
   },

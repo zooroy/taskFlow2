@@ -21,7 +21,6 @@ jobs:
       contents: read
       actions: read
       security-events: write # 只有 codeql job 會用到
-    secrets: inherit
 
   dependabot:
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
@@ -29,4 +28,5 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    secrets: inherit
+    secrets:
+      AUTOMERGE_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
