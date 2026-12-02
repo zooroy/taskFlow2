@@ -8,6 +8,17 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    # 這些套件的 major 更新要等相依的工具鏈跟上，再手動升級：
+    # - typescript：typescript-eslint（eslint-config-next 帶入）尚未支援 TS 7
+    # - eslint：eslint-config-next 帶入的 react/import/jsx-a11y plugin 只支援到 eslint 9
+    # - @types/node：要跟 CI 使用的 Node 版本（22）一致
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-deps:
         dependency-type: development
