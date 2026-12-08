@@ -1,8 +1,14 @@
-// TODO: 登入相關邏輯（驗證帳密、建立與讀取登入狀態）。
-// 登入機制（session 或 JWT）在後續的 change 決定。
-//
-// TODO: 屆時新增 src/proxy.ts（Next 16 起取代 middleware），
-// 檢查登入狀態以保護 /tasks 和 /api/tasks。
-// 骨架階段不建立該檔：Next 要求 proxy.ts 必須匯出函式，空檔會讓 build 失敗。
+// 給 Server Component 使用的登入檢查。
+// 頁面讀取資料前要呼叫 verifySession()；proxy.ts 只是樂觀檢查，這裡才是真正的防線。
 
-export {};
+import "server-only";
+import { cookies } from "next/headers";
+import { connection } from "next/server";
+import { SESSION_COOKIE_NAME, isSessionValid } from "./session";
+
+export async function verifySession(): Promise<boolean> {
+  const cookieStore = await cookies();
+  // 驗證到期時間要用現在時間，必須等到實際請求時才執行，不能在 prerender 時算。
+  await connection();
+  return isSessionValid(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+}
