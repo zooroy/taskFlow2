@@ -1,10 +1,10 @@
-# Spec Delta
+# auth Specification
 
 ## Purpose
 
-讓唯一的擁有者用帳號和密碼登入 taskFlow，並確保未登入的人無法使用任務頁面和任務 API。
+讓唯一的擁有者用帳號和密碼登入 taskFlow，維持一段時間的登入狀態，並確保未登入的人無法使用任務頁面和任務 API。
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: 擁有者可以用帳號密碼登入
 系統 SHALL 只接受一組由伺服器設定的帳號和密碼。帳號和密碼都正確時，系統 MUST 建立登入狀態。系統 MUST NOT 以明文保存密碼，只能保存密碼的雜湊值。
