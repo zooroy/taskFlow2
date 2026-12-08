@@ -1,8 +1,9 @@
 // 密碼雜湊：使用 Node 內建的 scrypt。
 // 只依賴 node:crypto，讓雜湊 script 和 Playwright 設定也能直接使用。
 //
-// 格式：scrypt$<N>$<r>$<p>$<salt base64>$<hash base64>
+// 格式：scrypt:<N>:<r>:<p>:<salt base64>:<hash base64>
 // 參數跟雜湊存在一起，之後調整參數也不會讓舊的雜湊失效。
+// 分隔符號用 `:` 而不是常見的 `$`：Next 讀取 .env 檔時會把 `$` 當成變數展開，雜湊會被破壞。
 
 import { randomBytes, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
 
@@ -11,6 +12,7 @@ const R = 8;
 const P = 1;
 const KEY_LENGTH = 64;
 const SALT_LENGTH = 16;
+const SEPARATOR = ":";
 
 // scrypt 需要約 128 * N * r bytes 的記憶體；留一倍空間，避免超過預設上限。
 function maxmemFor(n: number, r: number): number {
@@ -25,13 +27,13 @@ export function hashPassword(password: string): string {
     p: P,
     maxmem: maxmemFor(N, R),
   });
-  return ["scrypt", N, R, P, salt.toString("base64"), hash.toString("base64")].join("$");
+  return ["scrypt", N, R, P, salt.toString("base64"), hash.toString("base64")].join(SEPARATOR);
 }
 
 type ParsedHash = { n: number; r: number; p: number; salt: Buffer; hash: Buffer };
 
 function parseHash(stored: string): ParsedHash | null {
-  const parts = stored.split("$");
+  const parts = stored.split(SEPARATOR);
   if (parts.length !== 6 || parts[0] !== "scrypt") return null;
   const [n, r, p] = parts.slice(1, 4).map(Number);
   if (![n, r, p].every((v) => Number.isInteger(v) && v > 0)) return null;

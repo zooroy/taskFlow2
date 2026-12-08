@@ -4,7 +4,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyPassword } from "@/lib/password";
 import {
-  MissingAuthConfigError,
+  AuthConfigError,
   SESSION_COOKIE_NAME,
   createSessionToken,
   getAuthConfig,
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   try {
     config = getAuthConfig();
   } catch (error) {
-    if (error instanceof MissingAuthConfigError) {
+    if (error instanceof AuthConfigError) {
       console.error(error.message);
       return NextResponse.json({ error: "登入設定不完整" }, { status: 500 });
     }

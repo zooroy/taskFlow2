@@ -71,6 +71,19 @@ describe("POST /api/auth/login", () => {
     expect(response.cookies.get("session")).toBeUndefined();
   });
 
+  it("[@sc-login-short-secret] SESSION_SECRET 太短時回 500、不發出 cookie", async () => {
+    vi.stubEnv("SESSION_SECRET", "too-short");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await POST(loginRequest({ username: USERNAME, password: PASSWORD }));
+
+    expect(response.status).toBe(500);
+    expect(response.cookies.get("session")).toBeUndefined();
+    const logged = log.mock.calls.flat().join(" ");
+    expect(logged).toContain("SESSION_SECRET");
+    expect(logged).not.toContain("too-short");
+  });
+
   it.each(["AUTH_USERNAME", "AUTH_PASSWORD_HASH", "SESSION_SECRET"])(
     "[@sc-login-missing-config] 缺少 %s 時回 500、不發出 cookie，記錄缺少的名稱但不記錄設定值",
     async (name) => {

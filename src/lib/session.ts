@@ -16,17 +16,35 @@ export type AuthConfig = {
   sessionSecret: string;
 };
 
-// 錯誤訊息只包含缺少的設定名稱，不包含任何設定值。
-export class MissingAuthConfigError extends Error {
-  constructor(readonly missing: string[]) {
-    super(`缺少登入設定：${missing.join(", ")}`);
-    this.name = "MissingAuthConfigError";
+// SESSION_SECRET 太短時，簽章容易被暴力破解。
+export const MIN_SESSION_SECRET_BYTES = 32;
+
+function byteLength(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
+
+// 錯誤訊息只包含設定名稱，不包含任何設定值。
+export class AuthConfigError extends Error {
+  constructor(
+    readonly names: string[],
+    message: string,
+  ) {
+    super(message);
+    this.name = "AuthConfigError";
   }
 }
 
 export function getAuthConfig(env: Env = process.env): AuthConfig {
   const missing = REQUIRED_ENV.filter((name) => !env[name]);
-  if (missing.length > 0) throw new MissingAuthConfigError(missing);
+  if (missing.length > 0) {
+    throw new AuthConfigError(missing, `缺少登入設定：${missing.join(", ")}`);
+  }
+  if (byteLength(env.SESSION_SECRET!) < MIN_SESSION_SECRET_BYTES) {
+    throw new AuthConfigError(
+      ["SESSION_SECRET"],
+      `登入設定不正確：SESSION_SECRET 至少需要 ${MIN_SESSION_SECRET_BYTES} bytes`,
+    );
+  }
   return {
     username: env.AUTH_USERNAME!,
     passwordHash: env.AUTH_PASSWORD_HASH!,
@@ -74,14 +92,14 @@ export async function verifySessionToken(
   }
 }
 
-// 從 cookie 值判斷是否登入；設定不完整時一律視為未登入。
+// 從 cookie 值判斷是否登入；設定不完整或不正確時一律視為未登入。
 export async function isSessionValid(
   token: string | undefined,
   env: Env = process.env,
 ): Promise<boolean> {
   const secret = env.SESSION_SECRET;
   const username = env.AUTH_USERNAME;
-  if (!secret || !username) return false;
+  if (!secret || !username || byteLength(secret) < MIN_SESSION_SECRET_BYTES) return false;
   return verifySessionToken(token, secret, username);
 }
 

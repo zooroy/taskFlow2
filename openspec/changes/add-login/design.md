@@ -25,7 +25,7 @@ Next 16 官方驗證指南（`node_modules/next/dist/docs/01-app/02-guides/authe
 - 替代方案：存在資料庫的 users 表。之後要多使用者比較容易，但現在得先決定資料庫、寫 migration 和 seed
 
 ### 2. 密碼雜湊用 Node 內建的 `crypto.scrypt`
-雜湊格式：`scrypt$<N>$<r>$<p>$<salt base64>$<hash base64>`，把參數一起存起來，之後調整參數不會讓舊的雜湊失效。比對時用 `crypto.timingSafeEqual`。
+雜湊格式：`scrypt:<N>:<r>:<p>:<salt base64>:<hash base64>`，把參數一起存起來，之後調整參數不會讓舊的雜湊失效。分隔符號用 `:` 而不是常見的 `$`，因為 Next 讀取 `.env` 檔時會把 `$` 當成變數展開，雜湊貼進 `.env.local` 後會被破壞（互審 B1）。比對時用 `crypto.timingSafeEqual`。
 - 為什麼：不用安裝套件；scrypt 是專為密碼設計、耗費記憶體的演算法
 - 替代方案：`bcryptjs`。Next 官方指南的範例用 bcrypt，但要多一個依賴，對單一使用者沒有額外好處
 
