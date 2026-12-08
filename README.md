@@ -1,3 +1,18 @@
+# taskFlow
+
+只有擁有者一個人使用的簡易任務管理工具。
+
+## 登入設定
+
+taskFlow 只有一組帳號，帳號和密碼雜湊放在環境變數，不使用資料庫。
+
+1. 複製範例設定：`cp .env.example .env.local`
+2. 產生密碼雜湊：`npm run hash-password`，輸入兩次密碼（不會顯示在畫面上），把印出的 `AUTH_PASSWORD_HASH=...` 這一行貼進 `.env.local`
+3. 產生 session 金鑰：`openssl rand -base64 32`，填入 `SESSION_SECRET`
+4. 填入 `AUTH_USERNAME`，然後重新啟動 `npm run dev`
+
+三個變數缺少任何一個都無法登入。登入沒有次數限制，請使用夠長且隨機的密碼。更換 `SESSION_SECRET` 會讓所有已登入的 session 失效。
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
